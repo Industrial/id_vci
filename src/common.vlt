@@ -1,24 +1,36 @@
 -- What every vci module shares: the error type and the Result-to-Effect lift.
 -- Commands run through vdeploy's runner (vdeploy::common::{run, exec}).
-
 import id_effect::{Effect, HNil, fail, succeed}
 
 -- Why a step, a build or the program stopped. `Forge` (listing or fetching
 -- the refs) is retried on a Schedule and the next step tries again; `Eval`
 -- and `Build` are one host's result for one commit, recorded, never the
 -- step's failure; `Ledger` is the state directory; `Usage` the operator's.
-export errors VciError
-  Usage String   "#{0}"
-  Forge String   "listing or fetching the refs: #{0}"
-  Eval String    "#{0}"
-  Build String   "#{0}"
-  Ledger String  "the ledger: #{0}"
-  Token String   "the status token: #{0}"
-  Feed String    "a vulnerability feed: #{0}"
+@derive Debug
+pub data VciError
+  = Usage String
+  | Forge String
+  | Eval String
+  | Build String
+  | Ledger String
+  | Token String
+  | Feed String
+
+instance std::fmt::Display VciError
+  fmt : &Self -> &mut std::fmt::Formatter '_ -> std::fmt::Result
+  fmt it f =
+    | it is VciError::Usage _0  = write!(f, "{}", _0)
+    | it is VciError::Forge _0  = write!(f, "listing or fetching the refs: {}", _0)
+    | it is VciError::Eval _0   = write!(f, "{}", _0)
+    | it is VciError::Build _0  = write!(f, "{}", _0)
+    | it is VciError::Ledger _0 = write!(f, "the ledger: {}", _0)
+    | it is VciError::Token _0  = write!(f, "the status token: {}", _0)
+    | it is VciError::Feed _0   = write!(f, "a vulnerability feed: {}", _0)
+
+instance std::error::Error VciError
 
 -- An effect for a computed result: the planned failure stays typed.
-export lifted : given <A: Send + 'static> Result<A, VciError> -> Effect<A, VciError, HNil>
+pub lifted : given <A: Send + 'static> Result A VciError -> Effect A VciError HNil
 lifted r =
-  case r of
-    Ok a -> succeed a
-    Err e -> fail e
+  | r is Ok a  = succeed a
+  | r is Err e = fail e
