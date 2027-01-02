@@ -18,17 +18,17 @@ build = "build.rs"
 [dependencies]
 # One id_effect version per build (types do not unify): pinned exactly, like
 # vdeploy and every other consumer.
-id_effect = "=0.13.0"
-id_effect_cli = "=0.13.0"
+id_effect = "=0.15.0"
+id_effect_cli = "=0.15.0"
 # vdeploy's command runner (tokio child processes, so an hour-long build holds
 # no executor thread), its nix flags and its atomic file writer, linked as a
 # library and not copied. vdeploy itself is unchanged.
-vdeploy = { package = "id_vdeploy", version = "=0.1.0" }
+vdeploy = { package = "id_vdeploy", version = "=0.1.2" }
 # The closure diff of a PR's generation against main's, per host.
-vdiff = { package = "id_vdiff", version = "=0.1.1" }
+vdiff = { package = "id_vdiff", version = "=0.1.2" }
 # The veval record (GH-243): its key, text and checks, shared with vcache,
 # vdeploy and vswitch.
-nix-store-core = { package = "id_vstore", version = "=0.1.0" }
+nix-store-core = { package = "id_vstore", version = "=0.3.1" }
 # The open-PR list (GitHub's REST API, read without a token) and the ledger.
 serde_json = "1"
 
@@ -53,4 +53,4 @@ path = "src/token_main.rs"
 # Test store databases with Nix's schema (nix-store-core's `testdb`), for the
 # vattest record's closure (#376).
 [dev-dependencies]
-nix-store-core = { package = "id_vstore", version = "=0.1.0", features = ["test-support"] }
+nix-store-core = { package = "id_vstore", version = "=0.3.1", features = ["test-support"] }
